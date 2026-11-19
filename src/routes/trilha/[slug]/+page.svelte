@@ -1,10 +1,19 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { page } from "$app/state";
+  import Cover from "#lib/components/Cover.svelte";
   import { joinNames, STATUS_LABEL, type StatusKey } from "#lib/labels.ts";
   import type { PageProps } from "./$types";
 
   let { data }: PageProps = $props();
+
+  const RELATION: Record<string, string> = {
+    prerequisite: "vem antes de",
+    deepens: "é aprofundado por",
+    counterpoint: "é contraponto de",
+    same_universe: "se passa no mesmo universo que",
+    series_next: "continua em",
+  };
   const track = $derived(data.track);
 
   const required = $derived(track.stages.flatMap((s) => s.items).filter((i) => !i.isOptional));
@@ -23,6 +32,22 @@
 <svelte:head><title>{track.title} | trilhas</title></svelte:head>
 
 <article class="track">
+  {#if track.isDraft}
+    <aside class="draft ui" aria-label="Rascunho">
+      <p><strong>Rascunho em revisão.</strong> Esta trilha não aparece na página inicial, e as relações abaixo ainda não aparecem nas páginas dos livros.</p>
+      {#if track.proposed.length}
+        <details>
+          <summary>{track.proposed.length} relações propostas</summary>
+          <ul class="proposed">
+            {#each track.proposed as e, i (i)}
+              <li><strong>{e.from}</strong> {RELATION[e.type] ?? e.type} <strong>{e.to}</strong>{#if e.rationale}<span class="muted">{e.rationale}</span>{/if}</li>
+            {/each}
+          </ul>
+        </details>
+      {/if}
+    </aside>
+  {/if}
+
   <header>
     <h1>{track.title}</h1>
     {#if track.description}<p class="lead">{track.description}</p>{/if}
@@ -57,15 +82,16 @@
           Etapa {s.stage}
           {#if s.stage === currentStage}<span class="here ui">você está aqui</span>{/if}
         </h2>
-        <ul class:with-status={!!data.user}>
+        <ul>
           {#each s.items as item (item.slug)}
             <li class:optional={item.isOptional}>
-              {#if data.user}
-                <span class="status ui" data-status={item.status ?? "none"}>{item.status ? STATUS_LABEL[item.status as StatusKey] : ""}</span>
-              {/if}
+              <a href="/obra/{item.slug}" tabindex="-1" aria-hidden="true"><Cover src={item.coverUrl} title={item.title} /></a>
               <div>
                 <a class="title" href="/obra/{item.slug}">{item.title}</a>
                 <span class="muted">{joinNames(item.authors)}{item.isOptional ? ", opcional" : ""}</span>
+                {#if data.user && item.status}
+                  <span class="status ui" data-status={item.status}>{STATUS_LABEL[item.status as StatusKey]}</span>
+                {/if}
                 {#if item.note}<p class="note small">{item.note}</p>{/if}
               </div>
             </li>
@@ -85,6 +111,27 @@
   header {
     display: grid;
     gap: var(--space-3);
+  }
+  .draft {
+    display: grid;
+    gap: var(--space-3);
+    font-size: var(--step--1);
+    padding: var(--space-4);
+    border: 1px dashed var(--ink-soft);
+    border-radius: var(--radius);
+  }
+  .draft summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .proposed {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+  }
+  .proposed li {
+    display: grid;
+    grid-template-columns: none;
   }
   .lead {
     font-size: var(--step-1);
@@ -167,11 +214,9 @@
   }
   ul li {
     display: grid;
-  }
-  ul.with-status li {
-    grid-template-columns: 5.5rem 1fr;
-    gap: var(--space-3);
-    align-items: baseline;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-4);
+    align-items: start;
   }
   ul li > div {
     display: grid;
@@ -184,8 +229,13 @@
     font-weight: 500;
   }
   .status {
+    justify-self: start;
+    margin-top: var(--space-1);
     font-size: var(--step--1);
     color: var(--ink-soft);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 0 var(--space-2);
   }
   .status[data-status="read"] {
     color: var(--ink);
@@ -196,13 +246,4 @@
     margin-top: var(--space-1);
   }
 
-  @media (max-width: 560px) {
-    ul.with-status li {
-      grid-template-columns: 1fr;
-      gap: 0;
-    }
-    .status[data-status="none"] {
-      display: none;
-    }
-  }
 </style>

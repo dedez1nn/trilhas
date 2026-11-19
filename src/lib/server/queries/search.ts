@@ -12,6 +12,7 @@ export type SearchResult = {
   localTitle: string | null;
   authors: string[];
   firstPublished: number | null;
+  coverUrl: string | null;
   score: number;
 };
 
@@ -64,6 +65,8 @@ export async function searchWorks(
       c.title,
       c.local_title AS "localTitle",
       c.first_published AS "firstPublished",
+      (SELECT e.cover_url FROM editions e WHERE e.work_id = c.id AND e.cover_url IS NOT NULL
+        ORDER BY (e.lang = ${lang}) DESC, e.published_year DESC NULLS LAST, e.id LIMIT 1) AS "coverUrl",
       coalesce(
         (SELECT array_agg(a.name ORDER BY a.name) FROM work_authors wa
           JOIN authors a ON a.id = wa.author_id WHERE wa.work_id = c.id),

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Cover from "#lib/components/Cover.svelte";
   import { joinNames } from "#lib/labels.ts";
   import type { PageProps } from "./$types";
 
@@ -24,7 +25,10 @@
       <h2>Lendo agora</h2>
       <ul class="plain">
         {#each data.reading as w (w.slug)}
-          <li><a href="/obra/{w.slug}">{w.title}</a> <span class="muted">{joinNames(w.authors)}</span></li>
+          <li class="reading">
+            <a href="/obra/{w.slug}" tabindex="-1" aria-hidden="true"><Cover src={w.coverUrl} title={w.title} width={40} /></a>
+            <span><a href="/obra/{w.slug}">{w.title}</a> <span class="muted">{joinNames(w.authors)}</span></span>
+          </li>
         {/each}
       </ul>
     </section>
@@ -38,6 +42,11 @@
           <a class="track" href="/trilha/{t.slug}">
             <span class="track-title">{t.title}</span>
             {#if t.description}<span class="desc">{t.description}</span>{/if}
+            {#if t.covers.length}
+              <span class="covers" aria-hidden="true">
+                {#each t.covers.slice(0, 7) as src, i (i)}<Cover {src} title="" width={48} />{/each}
+              </span>
+            {/if}
             <span class="meta small muted ui">{t.theme}, {t.works} livros em {t.stages} etapas{t.isOfficial ? ", curadoria do trilhas" : ""}</span>
             <span class="ticks" aria-hidden="true">
               {#each Array(t.stages) as _, i (i)}<span></span>{/each}
@@ -97,6 +106,18 @@
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.15em;
+  }
+  .reading {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-3);
+    align-items: center;
+  }
+  .covers {
+    display: flex;
+    gap: var(--space-2);
+    margin-block: var(--space-2);
+    overflow: hidden;
   }
   /* uma marca por etapa, ligadas pela linha da trilha */
   .ticks {

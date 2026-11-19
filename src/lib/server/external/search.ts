@@ -108,7 +108,7 @@ export function mergeByIsbn(primary: ExternalEdition[], secondary: ExternalEditi
 
 /** Resumos e guias sobre outro livro ("Resumo - O Obstáculo é o Caminho - Baseado no livro de..."). */
 const DERIVATIVE =
-  /\b(resumo|resumen|summary|sinopse|guia de estudo|study guide|baseado no livro|basado en el libro|based on the book|an[aá]lise do livro|workbook)\b/i;
+  /\b(resumo|resumen|summary|sinopse|guia de estudo|study guide|baseado no livro|basado en el libro|based on the book|an[aá]lise d[eo] livro|an[aá]lise da obra|workbook)\b/i;
 export const isDerivative = (e: ExternalEdition) => DERIVATIVE.test(`${e.rawTitle} ${e.subtitle ?? ""}`);
 
 const LEADING_ARTICLES = /^(o|a|os|as|el|la|los|las|the|um|uma)\s+/;

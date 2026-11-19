@@ -1,5 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import Cover from "#lib/components/Cover.svelte";
   import { joinNames } from "#lib/labels.ts";
   import type { PageProps } from "./$types";
 
@@ -22,9 +23,12 @@
       {#if data.local.length}
         <ol class="results">
           {#each data.local as w (w.id)}
-            <li>
-              <a class="title" href="/obra/{w.slug}">{w.localTitle ?? w.title}</a>
-              <span class="muted">{joinNames(w.authors)}</span>
+            <li class="local">
+              <a href="/obra/{w.slug}" tabindex="-1" aria-hidden="true"><Cover src={w.coverUrl} title={w.title} width={44} /></a>
+              <div class="info">
+                <a class="title" href="/obra/{w.slug}">{w.localTitle ?? w.title}</a>
+                <span class="muted">{joinNames(w.authors)}</span>
+              </div>
             </li>
           {/each}
         </ol>
@@ -114,6 +118,11 @@
     font-size: var(--step-1);
     font-weight: 600;
     line-height: 1.3;
+  }
+  .local {
+    grid-template-columns: 44px 1fr;
+    gap: var(--space-4);
+    align-items: center;
   }
   .external li {
     grid-template-columns: 44px 1fr auto;

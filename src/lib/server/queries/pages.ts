@@ -7,7 +7,7 @@ type Executor = Pick<DB, "execute" | "select">;
 
 export type Status = (typeof readingEntries.$inferSelect)["status"];
 
-export type WorkRef = { slug: string; title: string; authors: string[] };
+export type WorkRef = { slug: string; title: string; authors: string[]; coverUrl: string | null };
 
 export type Relation = WorkRef & { rationale: string | null };
 
@@ -47,6 +47,11 @@ const authorsOf = (alias: string) =>
   sql.raw(`coalesce((SELECT array_agg(a.name ORDER BY a.name) FROM work_authors wa
     JOIN authors a ON a.id = wa.author_id WHERE wa.work_id = ${alias}.id), '{}')`);
 
+/** Capa da obra: edição em português com capa primeiro, a mais recente. */
+const coverOf = (alias: string) =>
+  sql.raw(`(SELECT e.cover_url FROM editions e WHERE e.work_id = ${alias}.id AND e.cover_url IS NOT NULL
+    ORDER BY (e.lang = 'pt') DESC, e.published_year DESC NULLS LAST, e.id LIMIT 1)`);
+
 export async function getWorkPage(db: Executor, workId: number, userId: number | null): Promise<WorkPage | null> {
   const [work] = await db.select().from(works).where(eq(works.id, workId));
   if (!work) return null;
@@ -63,17 +68,17 @@ export async function getWorkPage(db: Executor, workId: number, userId: number |
     FROM editions WHERE work_id = ${workId}
     ORDER BY (lang = 'pt') DESC, (cover_url IS NOT NULL) DESC, published_year DESC NULLS LAST, id`);
 
-  const edges = await db.execute<{ dir: "in" | "out"; type: string; slug: string; title: string; authors: string[]; rationale: string | null }>(sql`
-    SELECT 'out' AS dir, e.type, o.slug, o.title, ${authorsOf("o")} AS authors, e.rationale
+  const edges = await db.execute<{ dir: "in" | "out"; type: string; slug: string; title: string; authors: string[]; coverUrl: string | null; rationale: string | null }>(sql`
+    SELECT 'out' AS dir, e.type, o.slug, o.title, ${authorsOf("o")} AS authors, ${coverOf("o")} AS "coverUrl", e.rationale
     FROM work_edges e JOIN works o ON o.id = e.to_work_id
     WHERE e.from_work_id = ${workId} AND e.status = 'approved'
     UNION ALL
-    SELECT 'in', e.type, o.slug, o.title, ${authorsOf("o")}, e.rationale
+    SELECT 'in', e.type, o.slug, o.title, ${authorsOf("o")}, ${coverOf("o")}, e.rationale
     FROM work_edges e JOIN works o ON o.id = e.from_work_id
     WHERE e.to_work_id = ${workId} AND e.status = 'approved'
     ORDER BY title`);
   const pick = (dir: "in" | "out", type: string) =>
-    edges.filter((e) => e.dir === dir && e.type === type).map(({ slug, title, authors, rationale }) => ({ slug, title, authors, rationale }));
+    edges.filter((e) => e.dir === dir && e.type === type).map(({ slug, title, authors, coverUrl, rationale }) => ({ slug, title, authors, coverUrl, rationale }));
 
   const trackRows = await db.execute<WorkPage["tracks"][number]>(sql`
     SELECT t.slug, t.title, ti.stage, ti.is_optional AS "isOptional",
@@ -120,7 +125,7 @@ export type ShelfEntry = WorkRef & {
 
 export async function getShelf(db: Executor, userId: number): Promise<ShelfEntry[]> {
   const rows = await db.execute<ShelfEntry>(sql`
-    SELECT w.slug, w.title, ${authorsOf("w")} AS authors, r.status, r.rating,
+    SELECT w.slug, w.title, ${authorsOf("w")} AS authors, ${coverOf("w")} AS "coverUrl", r.status, r.rating,
       r.started_at::text AS "startedAt", r.finished_at::text AS "finishedAt", w.page_count AS "pageCount"
     FROM reading_entries r JOIN works w ON w.id = r.work_id
     WHERE r.user_id = ${userId}
@@ -128,13 +133,17 @@ export async function getShelf(db: Executor, userId: number): Promise<ShelfEntry
   return [...rows];
 }
 
-export type TrackSummary = { slug: string; title: string; description: string | null; theme: string; stages: number; works: number; isOfficial: boolean };
+export type TrackSummary = { slug: string; title: string; description: string | null; theme: string; stages: number; works: number; isOfficial: boolean; covers: string[] };
 
 export async function listTracks(db: Executor): Promise<TrackSummary[]> {
   const rows = await db.execute<TrackSummary>(sql`
     SELECT t.slug, t.title, t.description, th.name AS theme, t.is_official AS "isOfficial",
       (SELECT max(stage) FROM track_items x WHERE x.track_id = t.id)::int AS stages,
-      (SELECT count(*) FROM track_items x WHERE x.track_id = t.id)::int AS works
+      (SELECT count(*) FROM track_items x WHERE x.track_id = t.id)::int AS works,
+      coalesce((SELECT array_agg(c.cover ORDER BY c.stage, c.is_optional) FROM (
+        SELECT ${coverOf("w")} AS cover, x.stage, x.is_optional
+        FROM track_items x JOIN works w ON w.id = x.work_id WHERE x.track_id = t.id
+      ) c WHERE c.cover IS NOT NULL), '{}') AS covers
     FROM tracks t JOIN themes th ON th.id = t.theme_id
     WHERE t.is_public ORDER BY t.is_official DESC, t.title`);
   return [...rows];
@@ -142,6 +151,9 @@ export async function listTracks(db: Executor): Promise<TrackSummary[]> {
 
 export type TrackPage = {
   slug: string;
+  isDraft: boolean;
+  /** Relações propostas entre obras da trilha, para a revisão do rascunho. */
+  proposed: { from: string; to: string; type: string; rationale: string | null }[];
   title: string;
   description: string | null;
   theme: string;
@@ -159,14 +171,15 @@ export async function getTrackPage(db: Executor, slug: string, userId: number | 
     .select({ id: tracks.id, slug: tracks.slug, title: tracks.title, description: tracks.description, themeId: tracks.themeId, authorId: tracks.authorId, isPublic: tracks.isPublic })
     .from(tracks)
     .where(eq(tracks.slug, slug));
-  if (!track || !track.isPublic) return null;
+  // Rascunhos abrem pelo link direto (para revisão), mas não aparecem nas listagens.
+  if (!track) return null;
 
   const [meta] = await db.execute<{ theme: string; author: string | null }>(sql`
     SELECT th.name AS theme, coalesce(u.display_name, u.username) AS author
     FROM themes th LEFT JOIN users u ON u.id = ${track.authorId} WHERE th.id = ${track.themeId}`);
 
   const items = await db.execute<TrackPage["stages"][number]["items"][number] & { stage: number }>(sql`
-    SELECT ti.stage, w.slug, w.title, ${authorsOf("w")} AS authors, ti.is_optional AS "isOptional", ti.note,
+    SELECT ti.stage, w.slug, w.title, ${authorsOf("w")} AS authors, ${coverOf("w")} AS "coverUrl", ti.is_optional AS "isOptional", ti.note,
       w.page_count AS "pageCount", r.status
     FROM track_items ti JOIN works w ON w.id = ti.work_id
     LEFT JOIN reading_entries r ON r.work_id = w.id AND r.user_id = ${userId ?? 0}
@@ -189,8 +202,20 @@ export async function getTrackPage(db: Executor, slug: string, userId: number | 
     following = !!f;
   }
 
+  const proposed = track.isPublic
+    ? []
+    : await db.execute<TrackPage["proposed"][number]>(sql`
+        SELECT f.title AS "from", t.title AS "to", e.type, e.rationale
+        FROM work_edges e JOIN works f ON f.id = e.from_work_id JOIN works t ON t.id = e.to_work_id
+        WHERE e.status = 'proposed'
+          AND e.from_work_id IN (SELECT work_id FROM track_items WHERE track_id = ${track.id})
+          AND e.to_work_id IN (SELECT work_id FROM track_items WHERE track_id = ${track.id})
+        ORDER BY e.type, f.title`);
+
   return {
     slug: track.slug,
+    isDraft: !track.isPublic,
+    proposed: [...proposed],
     title: track.title,
     description: track.description,
     theme: meta?.theme ?? "",
@@ -204,7 +229,7 @@ export async function getTrackPage(db: Executor, slug: string, userId: number | 
 /** Leituras em andamento, para a página inicial. */
 export async function currentlyReading(db: Executor, userId: number): Promise<WorkRef[]> {
   const rows = await db.execute<WorkRef>(sql`
-    SELECT w.slug, w.title, ${authorsOf("w")} AS authors
+    SELECT w.slug, w.title, ${authorsOf("w")} AS authors, ${coverOf("w")} AS "coverUrl"
     FROM reading_entries r JOIN works w ON w.id = r.work_id
     WHERE r.user_id = ${userId} AND r.status = 'reading'
     ORDER BY r.started_at DESC NULLS LAST`);

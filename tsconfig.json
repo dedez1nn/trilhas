@@ -8,5 +8,5 @@
     "skipLibCheck": true,
     "types": ["node", "$app/types"]
   },
-  "include": ["src", "scripts", "tests", "vite.config.ts", "drizzle.config.ts"]
+  "include": ["src", "scripts", "tests", "content", "vite.config.ts", "drizzle.config.ts"]
 }

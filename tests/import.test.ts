@@ -103,6 +103,15 @@ describe("importGroup", () => {
       assert.equal(still?.workId, ira!.id);
     }));
 
+  test("resumo agrupado com edições reais não vira edição da obra", () =>
+    inRollback(async (tx) => {
+      const g = await group("meditacoes marco aurelio", "meditacoes");
+      const summary = { ...g.editions[0]!, isbn13: "9782390801061", title: "Meditações (análise de livro)", rawTitle: "Meditações (análise de livro)", refs: {} };
+      const r = await importGroup(tx, { ...g, editions: [...g.editions, summary] });
+      assert.ok(r.editionsSkipped.includes("9782390801061"));
+      assert.equal((await tx.select().from(editions).where(eq(editions.isbn13, "9782390801061"))).length, 0);
+    }));
+
   test("slug único", () =>
     inRollback(async (tx) => {
       await tx.insert(works).values({ slug: "meditaciones", title: "Outra" });

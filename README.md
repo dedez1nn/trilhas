@@ -20,7 +20,11 @@ npm run search -- "epiteto"   # busca por título ou autor
 npm run search:external -- "cartas a lucilio" --editions   # Google Books + Open Library
 npm run import -- "cartas a lucilio" --pick 1 --dry-run   # importa (ou simula) uma obra
 npm run review       # fila de possíveis duplicatas (--merge N, --dismiss N, --dry-run)
-npm test             # testes (precisam do seed recém-carregado: rode db:seed antes)
+npm run trilhas -- listar            # trilhas de content/trilhas e situação no banco
+npm run trilhas -- carregar          # carrega todas como rascunho (busca edições no Google Books)
+npm run trilhas -- revisar <slug>    # etapas, edições e relações para revisão
+npm run trilhas -- publicar <slug>   # aprova as relações e publica
+npm test             # testes num banco separado (<banco>_test), recriado a cada execução
 ```
 
 `npm run db:reset` apaga o volume e refaz tudo. `npm run db:studio` abre o Drizzle Studio.
@@ -43,6 +47,7 @@ scripts/search.ts      busca pela linha de comando
 tests/                 testes com node:test; os que alteram dados rodam em transação desfeita
 tests/fixtures/        respostas reais das APIs, para testar a normalização sem rede
 drizzle/               migrations geradas pelo drizzle-kit
+content/trilhas/       trilhas curadas: obras, etapas e relações com justificativa
 decisions/             registro das decisões de arquitetura
 ```
 

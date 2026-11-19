@@ -15,7 +15,7 @@ import { eq, inArray, sql } from "drizzle-orm";
 import type { DB } from "../db/client.ts";
 import { authors, editions, workAuthors, workDuplicateCandidates, works } from "../db/schema.ts";
 import { authorsOverlap, sameAuthor } from "../external/clean.ts";
-import { baseTitleKey } from "../external/search.ts";
+import { baseTitleKey, isDerivative } from "../external/search.ts";
 import { normalize, titleSimilarity, tokens } from "../external/text.ts";
 import type { ExternalEdition, ExternalWorkGroup } from "../external/types.ts";
 
@@ -23,7 +23,7 @@ export type Tx = Parameters<Parameters<DB["transaction"]>[0]>[0];
 /** O db ou uma transação já aberta (nesse caso a importação vira um savepoint). */
 export type Conn = DB | Tx;
 
-export type MatchKind = "isbn" | "openlibrary_work" | "title_author" | "new";
+export type MatchKind = "isbn" | "openlibrary_work" | "title_author" | "new" | "target";
 
 export type ImportResult = {
   workId: number;
@@ -46,7 +46,15 @@ export const MAX_DUPLICATE_CANDIDATES = 3;
 
 type WorkRow = { id: number; slug: string; title: string; authors: string[] };
 
-export async function importGroup(conn: Conn, group: ExternalWorkGroup): Promise<ImportResult> {
+/**
+ * `targetWorkId`: a curadoria já sabe qual é a obra; as edições entram nela sem
+ * passar pelas regras de casamento (ISBN de outra obra continua sendo conflito).
+ */
+export async function importGroup(
+  conn: Conn,
+  group: ExternalWorkGroup,
+  { targetWorkId }: { targetWorkId?: number } = {},
+): Promise<ImportResult> {
   return (conn as DB).transaction(async (tx) => {
     // Serializa importações: dois usuários escolhendo o mesmo livro ao mesmo
     // tempo criariam a obra duas vezes. Importar é raro, o custo é baixo.
@@ -69,8 +77,15 @@ export async function importGroup(conn: Conn, group: ExternalWorkGroup): Promise
 
     // Um ISBN cadastrado na obra errada não pode arrastar o grupo inteiro:
     // a obra achada pelo ISBN só vale se for compatível com o grupo.
-    const byIsbn = await firstCompatible(tx, group, byFrequency(known.map((k) => k.work_id)));
-    if (byIsbn) {
+    const forced = targetWorkId
+      ? (await tx.select({ id: works.id, slug: works.slug }).from(works).where(eq(works.id, targetWorkId)))[0]
+      : undefined;
+    if (targetWorkId && !forced) throw new Error(`obra ${targetWorkId} não existe`);
+    const byIsbn = forced ? null : await firstCompatible(tx, group, byFrequency(known.map((k) => k.work_id)));
+    if (forced) {
+      target = forced;
+      match = { kind: "target", detail: "obra indicada pela curadoria" };
+    } else if (byIsbn) {
       target = { id: byIsbn.id, slug: byIsbn.slug };
       match = { kind: "isbn", detail: `${known.filter((k) => k.work_id === byIsbn.id).length} de ${isbns.length} ISBNs já cadastrados` };
     } else {
@@ -124,6 +139,11 @@ export async function importGroup(conn: Conn, group: ExternalWorkGroup): Promise
     const editionsSkipped: string[] = [];
     const conflicts: ImportResult["conflicts"] = [];
     for (const e of group.editions) {
+      // Resumo agrupado com edições reais (título parecido) não vira edição da obra.
+      if (!group.derivative && isDerivative(e)) {
+        editionsSkipped.push(e.isbn13);
+        continue;
+      }
       const k = known.find((x) => x.isbn13 === e.isbn13);
       if (k && k.work_id === target.id) editionsSkipped.push(e.isbn13);
       else if (k) conflicts.push({ isbn13: e.isbn13, workId: k.work_id, slug: k.slug });
@@ -231,7 +251,7 @@ async function createWork(tx: Tx, group: ExternalWorkGroup): Promise<{ id: numbe
  * Seneca") não reaproveita aqui: sem uma obra em comum, não dá para saber se é
  * a mesma pessoa.
  */
-async function resolveAuthor(tx: Tx, name: string): Promise<number> {
+export async function resolveAuthor(tx: Tx, name: string): Promise<number> {
   const candidates = await tx.execute<{ id: number; name: string }>(sql`
     SELECT id::int AS id, name FROM authors WHERE normalize_search(name) % normalize_search(${name})
   `);

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Cover from "#lib/components/Cover.svelte";
   import { joinNames, ratingLabel, type StatusKey } from "#lib/labels.ts";
   import type { PageProps } from "./$types";
 
@@ -36,9 +37,12 @@
       <ul>
         {#each g.items as e (e.slug)}
           <li>
-            <a class="title" href="/obra/{e.slug}">{e.title}</a>
-            <span class="muted">{joinNames(e.authors)}</span>
-            {#if meta(e)}<span class="meta small muted ui">{meta(e)}</span>{/if}
+            <a href="/obra/{e.slug}" tabindex="-1" aria-hidden="true"><Cover src={e.coverUrl} title={e.title} width={56} /></a>
+            <div class="info">
+              <a class="title" href="/obra/{e.slug}">{e.title}</a>
+              <span class="muted">{joinNames(e.authors)}</span>
+              {#if meta(e)}<span class="meta small muted ui">{meta(e)}</span>{/if}
+            </div>
           </li>
         {/each}
       </ul>
@@ -70,11 +74,17 @@
   }
   li {
     display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-4);
+    align-items: start;
     padding: var(--space-3) 0;
     border-bottom: 1px solid var(--rule);
   }
   li:first-child {
     border-top: 1px solid var(--rule);
+  }
+  .info {
+    display: grid;
   }
   .title {
     font-size: var(--step-1);

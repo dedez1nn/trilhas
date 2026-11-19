@@ -18,10 +18,11 @@
     "demo": "tsx --env-file=.env scripts/demo.ts",
     "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "search": "tsx --env-file=.env scripts/search.ts",
-    "test": "tsx --env-file=.env --test --test-concurrency=1 tests/*.test.ts",
+    "test": "tsx --env-file=.env scripts/test.ts",
     "search:external": "tsx --env-file=.env scripts/search-external.ts",
     "import": "tsx --env-file=.env scripts/import.ts",
-    "review": "tsx --env-file=.env scripts/review.ts"
+    "review": "tsx --env-file=.env scripts/review.ts",
+    "trilhas": "tsx --env-file=.env scripts/trilhas.ts"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.0",
