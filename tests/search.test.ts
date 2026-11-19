@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { after, describe, test } from "node:test";
 import { eq } from "drizzle-orm";
-import { authors, editions, works } from "../src/db/schema.ts";
-import { searchWorks } from "../src/queries/search.ts";
+import { authors, editions, works } from "../src/lib/server/db/schema.ts";
+import { searchWorks } from "../src/lib/server/queries/search.ts";
 import { client, db, inRollback } from "./helpers.ts";
 
 after(() => client.end());

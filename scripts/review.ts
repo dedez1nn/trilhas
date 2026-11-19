@@ -10,9 +10,9 @@
  * As ações ficam registradas no usuário "curadoria".
  */
 import { eq } from "drizzle-orm";
-import { confirmDuplicate, dismissDuplicate, listDuplicateQueue, MergeError, type MergeResult, type WorkStats } from "../src/catalog/merge.ts";
-import { client, db } from "../src/db/client.ts";
-import { users, works } from "../src/db/schema.ts";
+import { confirmDuplicate, dismissDuplicate, listDuplicateQueue, MergeError, type MergeResult, type WorkStats } from "../src/lib/server/catalog/merge.ts";
+import { client, db } from "../src/lib/server/db/client.ts";
+import { users, works } from "../src/lib/server/db/schema.ts";
 
 const args = process.argv.slice(2);
 const opt = (name: string) => {

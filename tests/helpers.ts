@@ -1,4 +1,4 @@
-import { client, db } from "../src/db/client.ts";
+import { client, db } from "../src/lib/server/db/client.ts";
 
 export { client, db };
 

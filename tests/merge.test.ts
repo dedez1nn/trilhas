@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { after, describe, test } from "node:test";
 import { and, eq, or, sql } from "drizzle-orm";
-import { importGroup } from "../src/catalog/import.ts";
+import { importGroup } from "../src/lib/server/catalog/import.ts";
 import {
   confirmDuplicate,
   dismissDuplicate,
@@ -11,7 +11,7 @@ import {
   MergeError,
   mergeWorks,
   resolveWorkSlug,
-} from "../src/catalog/merge.ts";
+} from "../src/lib/server/catalog/merge.ts";
 import {
   authors,
   editions,
@@ -24,9 +24,9 @@ import {
   workEdges,
   workMerges,
   works,
-} from "../src/db/schema.ts";
-import { searchExternal } from "../src/external/search.ts";
-import { searchWorks } from "../src/queries/search.ts";
+} from "../src/lib/server/db/schema.ts";
+import { searchExternal } from "../src/lib/server/external/search.ts";
+import { searchWorks } from "../src/lib/server/queries/search.ts";
 import { fakeFetch } from "./fixtures/fake-fetch.ts";
 import { client, inRollback, type Tx } from "./helpers.ts";
 

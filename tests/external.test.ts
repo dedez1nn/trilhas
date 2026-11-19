@@ -5,11 +5,11 @@
 import assert from "node:assert/strict";
 import { after, describe, test } from "node:test";
 import { sql } from "drizzle-orm";
-import { cleanAuthorName, cleanTitle, dedupeAuthors, parseYear } from "../src/external/clean.ts";
-import { normalizeGoogleVolume, type GoogleVolume } from "../src/external/google-books.ts";
-import { normalizeOpenLibraryDoc } from "../src/external/open-library.ts";
-import { baseTitleKey, groupEditions, searchExternal } from "../src/external/search.ts";
-import { fixAllCaps, guessLang, isbn10to13, pickIsbn13, relevance, stripHtml } from "../src/external/text.ts";
+import { cleanAuthorName, cleanTitle, dedupeAuthors, parseYear } from "../src/lib/server/external/clean.ts";
+import { normalizeGoogleVolume, type GoogleVolume } from "../src/lib/server/external/google-books.ts";
+import { normalizeOpenLibraryDoc } from "../src/lib/server/external/open-library.ts";
+import { baseTitleKey, groupEditions, searchExternal } from "../src/lib/server/external/search.ts";
+import { fixAllCaps, guessLang, isbn10to13, pickIsbn13, relevance, stripHtml } from "../src/lib/server/external/text.ts";
 import { fakeFetch } from "./fixtures/fake-fetch.ts";
 import { client, inRollback } from "./helpers.ts";
 
@@ -257,7 +257,7 @@ describe("searchExternal (amostras reais)", () => {
     await searchExternal("meditacoes", { fetch: spy, googleApiKey: "SEGREDO" });
     const ol = seen.find((s) => s.url.includes("openlibrary.org"));
     assert.ok(ol?.ua?.startsWith("trilhas/"));
-    assert.ok(!ol.url.includes("SEGREDO"));
+    assert.ok(!ol?.url.includes("SEGREDO"));
   });
 
   test("cache: segunda busca igual não chama a rede", () =>

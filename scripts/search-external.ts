@@ -1,6 +1,6 @@
 /** Uso: npm run search:external -- "meditacoes marco aurelio" [--editions] */
-import { client, db } from "../src/db/client.ts";
-import { searchExternal } from "../src/external/search.ts";
+import { client, db } from "../src/lib/server/db/client.ts";
+import { searchExternal } from "../src/lib/server/external/search.ts";
 
 const args = process.argv.slice(2);
 const showEditions = args.includes("--editions");

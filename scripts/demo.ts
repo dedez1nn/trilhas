@@ -1,7 +1,7 @@
 /** Roda as consultas centrais do grafo contra o seed. Não altera dados. */
 import { and, eq } from "drizzle-orm";
-import { client, db } from "../src/db/client.ts";
-import { tracks, users, workEdges, works } from "../src/db/schema.ts";
+import { client, db } from "../src/lib/server/db/client.ts";
+import { tracks, users, workEdges, works } from "../src/lib/server/db/schema.ts";
 import {
   approveEdge,
   createsCycle,
@@ -9,7 +9,7 @@ import {
   missingPrerequisites,
   trackProgress,
   trackViolations,
-} from "../src/queries/graph.ts";
+} from "../src/lib/server/queries/graph.ts";
 
 async function idOf<T extends { id: number }>(rows: Promise<T[]>, label: string) {
   const [row] = await rows;

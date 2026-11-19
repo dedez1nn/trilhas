@@ -5,9 +5,9 @@
  *   npm run import -- "cartas a lucilio" --pick 1     importa o grupo 1
  *   npm run import -- "cartas a lucilio" --pick 1 --dry-run   mostra sem gravar
  */
-import { importGroup } from "../src/catalog/import.ts";
-import { searchCatalog } from "../src/catalog/search.ts";
-import { client, db } from "../src/db/client.ts";
+import { importGroup } from "../src/lib/server/catalog/import.ts";
+import { searchCatalog } from "../src/lib/server/catalog/search.ts";
+import { client, db } from "../src/lib/server/db/client.ts";
 
 const args = process.argv.slice(2);
 const flag = (name: string) => args.includes(name);

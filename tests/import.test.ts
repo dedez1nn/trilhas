@@ -2,12 +2,12 @@
 import assert from "node:assert/strict";
 import { after, describe, test } from "node:test";
 import { eq, like, sql } from "drizzle-orm";
-import { importGroup, slugify } from "../src/catalog/import.ts";
-import { searchCatalog } from "../src/catalog/search.ts";
-import { authors, editions, workDuplicateCandidates, works } from "../src/db/schema.ts";
-import { searchExternal } from "../src/external/search.ts";
-import type { ExternalWorkGroup } from "../src/external/types.ts";
-import { searchWorks } from "../src/queries/search.ts";
+import { importGroup, slugify } from "../src/lib/server/catalog/import.ts";
+import { searchCatalog } from "../src/lib/server/catalog/search.ts";
+import { authors, editions, workDuplicateCandidates, works } from "../src/lib/server/db/schema.ts";
+import { searchExternal } from "../src/lib/server/external/search.ts";
+import type { ExternalWorkGroup } from "../src/lib/server/external/types.ts";
+import { searchWorks } from "../src/lib/server/queries/search.ts";
 import { fakeFetch } from "./fixtures/fake-fetch.ts";
 import { client, db, inRollback, type Tx } from "./helpers.ts";
 

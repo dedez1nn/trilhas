@@ -1,7 +1,7 @@
 /** fetch falso que responde com as amostras reais de tests/fixtures. */
 import { readFileSync } from "node:fs";
-import { normalize } from "../../src/external/text.ts";
-import type { FetchLike } from "../../src/external/types.ts";
+import { normalize } from "../../src/lib/server/external/text.ts";
+import type { FetchLike } from "../../src/lib/server/external/types.ts";
 
 const dir = new URL(".", import.meta.url).pathname;
 

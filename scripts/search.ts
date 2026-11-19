@@ -1,6 +1,6 @@
 /** Uso: npm run search -- "epicteto" */
-import { client, db } from "../src/db/client.ts";
-import { searchWorks } from "../src/queries/search.ts";
+import { client, db } from "../src/lib/server/db/client.ts";
+import { searchWorks } from "../src/lib/server/queries/search.ts";
 
 const query = process.argv.slice(2).join(" ");
 if (!query) {

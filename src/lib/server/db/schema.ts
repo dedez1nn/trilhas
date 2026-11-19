@@ -138,10 +138,29 @@ export const users = pgTable("users", {
   id: id(),
   username: text("username").notNull().unique(),
   displayName: text("display_name"),
+  /** Sempre minúsculo (normalizado no cadastro). NULL para contas de sistema, como "curadoria". */
+  email: text("email").unique(),
+  /** scrypt; formato em src/lib/server/auth/password.ts. NULL = conta sem login por senha. */
+  passwordHash: text("password_hash"),
   /** Declarado no onboarding ou calculado do histórico. */
   pagesPerWeek: integer("pages_per_week"),
   createdAt: createdAt(),
 });
+
+/**
+ * Sessões de login. O id é o SHA-256 do token que fica no cookie: quem lê o
+ * banco não consegue se passar por ninguém.
+ */
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: text("id").primaryKey(),
+    userId: fk("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("sessions_user").on(t.userId)],
+);
 
 export const readingStatus = pgEnum("reading_status", ["want", "reading", "read", "abandoned"]);
 

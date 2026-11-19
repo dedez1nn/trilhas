@@ -6,8 +6,12 @@
  * propósito, até existir a importação real.
  */
 import { sql } from "drizzle-orm";
-import { client, db } from "../src/db/client.ts";
-import * as s from "../src/db/schema.ts";
+import { client, db } from "../src/lib/server/db/client.ts";
+import * as s from "../src/lib/server/db/schema.ts";
+import { hashPassword } from "../src/lib/server/auth/password.ts";
+
+/** Senha das contas de teste. Só para desenvolvimento. */
+export const SEED_PASSWORD = "senha-de-teste";
 
 type WorkSeed = {
   slug: string;
@@ -303,7 +307,7 @@ type TrackItemSeed = { work: string; stage: number; optional?: boolean; note?: s
 const TRACK_ITEMS: TrackItemSeed[] = [
   { work: "licoes-de-estoicismo", stage: 1 },
   { work: "o-obstaculo-e-o-caminho", stage: 1, optional: true, note: "Versão leve e motivacional, para quem quer começar pelo prático." },
-  { work: "diario-estoico", stage: 1, optional: true, note: "Uma página por dia. Pode acompanhar o trilho inteiro." },
+  { work: "diario-estoico", stage: 1, optional: true, note: "Uma página por dia. Pode acompanhar a trilha inteira." },
   { work: "manual-de-epicteto", stage: 2 },
   { work: "sobre-a-brevidade-da-vida", stage: 2 },
   { work: "meditacoes", stage: 3 },
@@ -322,10 +326,11 @@ function must<T>(map: Map<string, T>, key: string): T {
 }
 
 async function main() {
+  const seedHash = await hashPassword(SEED_PASSWORD);
   await db.transaction(async (tx) => {
     await tx.execute(sql`
       TRUNCATE works, editions, authors, work_authors, themes, work_themes, users,
-               reading_entries, work_edges, edge_votes, tracks, track_items, user_tracks
+               reading_entries, work_edges, edge_votes, tracks, track_items, user_tracks, sessions
       RESTART IDENTITY CASCADE
     `);
 
@@ -358,8 +363,8 @@ async function main() {
       .insert(s.users)
       .values([
         { username: "curadoria", displayName: "Curadoria Trilhas" },
-        { username: "ana", displayName: "Ana", pagesPerWeek: 120 },
-        { username: "bruno", displayName: "Bruno", pagesPerWeek: 60 },
+        { username: "ana", displayName: "Ana", pagesPerWeek: 120, email: "ana@exemplo.com", passwordHash: seedHash },
+        { username: "bruno", displayName: "Bruno", pagesPerWeek: 60, email: "bruno@exemplo.com", passwordHash: seedHash },
       ])
       .returning();
     const userId = new Map(users.map((u) => [u.username, u.id]));
