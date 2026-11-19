@@ -7,6 +7,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -246,3 +247,18 @@ export const userTracks = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.trackId] })],
 );
+
+// ---------------------------------------------------------------------------
+// Cache de APIs externas
+// ---------------------------------------------------------------------------
+
+/**
+ * Respostas brutas das APIs (Google Books, Open Library). Guardar o bruto, e não
+ * o normalizado, permite mudar a normalização sem gastar cota refazendo chamadas.
+ * A chave nunca inclui a API key.
+ */
+export const externalCache = pgTable("external_cache", {
+  key: text("key").primaryKey(),
+  payload: jsonb("payload").notNull(),
+  fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
+});

@@ -1,0 +1,193 @@
+{
+ "numFound": 160,
+ "start": 0,
+ "numFoundExact": true,
+ "num_found": 160,
+ "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+ "q": "epicteto manual",
+ "offset": null,
+ "docs": [
+  {
+   "author_key": [
+    "OL7993839A",
+    "OL12579243A"
+   ],
+   "author_name": [
+    "Epicteto",
+    "Oscar Martínez García"
+   ],
+   "cover_i": 13614804,
+   "edition_count": 1,
+   "first_publish_year": 2021,
+   "isbn": [
+    "9788441441033",
+    "8441441030"
+   ],
+   "key": "/works/OL34836444W",
+   "number_of_pages_median": 128,
+   "title": "Manual de estoicismo",
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL47190601M",
+      "title": "Manual de estoicismo",
+      "isbn": [
+       "9788441441033",
+       "8441441030"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "author_key": [
+    "OL10179927A"
+   ],
+   "author_name": [
+    "Antonio Roldán Marco"
+   ],
+   "cover_i": 13868164,
+   "edition_count": 1,
+   "first_publish_year": 2017,
+   "isbn": [
+    "1521543437",
+    "9781521543436"
+   ],
+   "key": "/works/OL29525818W",
+   "language": [
+    "spa"
+   ],
+   "number_of_pages_median": 74,
+   "title": "Epicteto",
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL40636138M",
+      "title": "Epicteto",
+      "language": [
+       "spa"
+      ],
+      "isbn": [
+       "9781521543436",
+       "1521543437"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "author_key": [
+    "OL7993839A"
+   ],
+   "author_name": [
+    "Epicteto"
+   ],
+   "cover_i": 13843696,
+   "edition_count": 2,
+   "first_publish_year": 2022,
+   "isbn": [
+    "9788408262466",
+    "9788418395307",
+    "8408262467",
+    "8418395303"
+   ],
+   "key": "/works/OL26595893W",
+   "language": [
+    "spa"
+   ],
+   "number_of_pages_median": 192,
+   "title": "Manual de Vida",
+   "editions": {
+    "numFound": 2,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL36011218M",
+      "title": "Manual de Vida",
+      "language": [
+       "spa"
+      ],
+      "isbn": [
+       "9788418395307",
+       "8418395303"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cover_i": 15242441,
+   "edition_count": 1,
+   "first_publish_year": 2025,
+   "isbn": [
+    "9786071443007",
+    "6071443008"
+   ],
+   "key": "/works/OL45845393W",
+   "number_of_pages_median": 496,
+   "subtitle": "Manual de vida",
+   "title": "Epicteto",
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL62388747M",
+      "title": "Epicteto: Manual de vida",
+      "isbn": [
+       "9786071443007",
+       "6071443008"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "author_key": [
+    "OL22801A"
+   ],
+   "author_name": [
+    "Epictetus"
+   ],
+   "cover_i": 48552,
+   "edition_count": 1,
+   "first_publish_year": 1994,
+   "isbn": [
+    "0062511114",
+    "9780062511119"
+   ],
+   "key": "/works/OL15238676W",
+   "language": [
+    "eng"
+   ],
+   "number_of_pages_median": 88,
+   "title": "A manual for living",
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL1079393M",
+      "title": "A manual for living",
+      "language": [
+       "eng"
+      ],
+      "isbn": [
+       "0062511114",
+       "9780062511119"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

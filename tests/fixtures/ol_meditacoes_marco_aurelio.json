@@ -1,0 +1,161 @@
+{
+ "numFound": 4,
+ "start": 0,
+ "numFoundExact": true,
+ "num_found": 4,
+ "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+ "q": "meditacoes marco aurelio",
+ "offset": null,
+ "docs": [
+  {
+   "author_key": [
+    "OL8788013A"
+   ],
+   "author_name": [
+    "Marco Aurélio"
+   ],
+   "cover_i": 13264786,
+   "edition_count": 1,
+   "first_publish_year": 2021,
+   "isbn": [
+    "9786587885339",
+    "6587885330"
+   ],
+   "key": "/works/OL28769117W",
+   "language": [
+    "por"
+   ],
+   "number_of_pages_median": 210,
+   "title": "Meditações",
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL39484555M",
+      "title": "Meditações",
+      "language": [
+       "por"
+      ],
+      "isbn": [
+       "9786587885339",
+       "6587885330"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "author_key": [
+    "OL8410951A"
+   ],
+   "author_name": [
+    "Marco Aurelio"
+   ],
+   "edition_count": 1,
+   "first_publish_year": 2005,
+   "isbn": [
+    "8573748710",
+    "9788573748710"
+   ],
+   "key": "/works/OL29251634W",
+   "title": "Meditações de Marco Aurélio",
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL13412451M",
+      "title": "Meditações de Marco Aurélio",
+      "isbn": [
+       "9788573748710",
+       "8573748710"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "author_key": [
+    "OL9295939A",
+    "OL8788013A"
+   ],
+   "author_name": [
+    "Rafael Arrais",
+    "Marco Aurélio"
+   ],
+   "cover_i": 13572343,
+   "edition_count": 1,
+   "first_publish_year": 2019,
+   "isbn": [
+    "1690163496",
+    "9781690163497"
+   ],
+   "key": "/works/OL30230586W",
+   "language": [
+    "por"
+   ],
+   "number_of_pages_median": 186,
+   "title": "Meditações de Marco Aurélio",
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL41555468M",
+      "title": "Meditações de Marco Aurélio",
+      "language": [
+       "por"
+      ],
+      "isbn": [
+       "9781690163497",
+       "1690163496"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "author_key": [
+    "OL611890A",
+    "OL8410951A"
+   ],
+   "author_name": [
+    "Daniel Paz",
+    "Marco Aurelio"
+   ],
+   "edition_count": 1,
+   "first_publish_year": 2019,
+   "isbn": [
+    "9781097969579",
+    "1097969576"
+   ],
+   "key": "/works/OL29918074W",
+   "language": [
+    "por"
+   ],
+   "title": "Meditações",
+   "editions": {
+    "numFound": 1,
+    "start": 0,
+    "numFoundExact": true,
+    "docs": [
+     {
+      "key": "/books/OL41135106M",
+      "title": "Meditações",
+      "language": [
+       "por"
+      ],
+      "isbn": [
+       "9781097969579",
+       "1097969576"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

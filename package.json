@@ -13,7 +13,8 @@
     "demo": "tsx --env-file=.env scripts/demo.ts",
     "typecheck": "tsc --noEmit",
     "search": "tsx --env-file=.env scripts/search.ts",
-    "test": "tsx --env-file=.env --test tests/*.test.ts"
+    "test": "tsx --env-file=.env --test tests/*.test.ts",
+    "search:external": "tsx --env-file=.env scripts/search-external.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

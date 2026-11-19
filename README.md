@@ -2,7 +2,7 @@
 
 Rede social de livros com roadmaps de leitura ("trilhos") montados a partir de um grafo de relações entre obras.
 
-Por enquanto o repo contém o modelo de dados do MVP (Drizzle + PostgreSQL), um seed do tema **estoicismo**, as consultas centrais do grafo e a busca local de obras.
+Por enquanto o repo contém o modelo de dados do MVP (Drizzle + PostgreSQL), um seed do tema **estoicismo**, as consultas centrais do grafo, a busca local de obras e a busca em fontes externas (Google Books e Open Library).
 
 ## Rodando
 
@@ -10,12 +10,13 @@ Pré-requisitos: Node 22+ e Docker.
 
 ```sh
 npm install
-cp .env.example .env
+cp .env.example .env   # e preencha GOOGLE_BOOKS_API_KEY
 npm run db:up        # Postgres 18 + pgvector na porta 5433
 npm run db:migrate   # aplica drizzle/*.sql
 npm run db:seed      # limpa e recria os dados de estoicismo
 npm run demo         # roda as consultas do grafo contra o seed
 npm run search -- "epiteto"   # busca por título ou autor
+npm run search:external -- "cartas a lucilio" --editions   # Google Books + Open Library
 npm test             # testes (precisam do seed carregado)
 ```
 
@@ -28,10 +29,12 @@ src/db/schema.ts       tabelas, enums e constraints
 src/db/client.ts       conexão (postgres-js)
 src/queries/graph.ts   ciclo, prerrequisitos faltantes, progresso e validação de trilho
 src/queries/search.ts  busca por título e autor (pg_trgm, sem acento, tolera erro)
+src/external/          clientes do Google Books e do Open Library, normalização, agrupamento e cache
 scripts/seed.ts        tema estoicismo: 14 obras, 12 arestas, 1 trilho oficial, 3 usuários
 scripts/demo.ts        demonstração das consultas (não altera dados)
 scripts/search.ts      busca pela linha de comando
 tests/                 testes com node:test; os que alteram dados rodam em transação desfeita
+tests/fixtures/        respostas reais das APIs, para testar a normalização sem rede
 drizzle/               migrations geradas pelo drizzle-kit
 decisions/             registro das decisões de arquitetura
 ```
