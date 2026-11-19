@@ -100,6 +100,36 @@
       </li>
     {/each}
   </ol>
+
+  {#if track.hiddenTotal > 0}
+    <section class="locked" aria-labelledby="locked-h">
+      <div class="blurred" aria-hidden="true">
+        {#each track.hidden as h (h.stage)}
+          <div class="ghost-stage">
+            <span class="ghost-marker"></span>
+            <span class="ghost-heading">Etapa {h.stage}</span>
+            {#each Array(h.count) as _, i (i)}
+              <div class="ghost-item">
+                <span class="ghost-cover"></span>
+                <span class="ghost-lines">
+                  <span style:width="{55 + ((h.stage * 7 + i * 13) % 35)}%"></span>
+                  <span style:width="{30 + ((h.stage * 11 + i * 5) % 25)}%"></span>
+                </span>
+              </div>
+            {/each}
+          </div>
+        {/each}
+      </div>
+      <div class="gate">
+        <h2 id="locked-h">Veja a trilha inteira</h2>
+        <p>Crie uma conta para ver os outros {track.hiddenTotal} livros, marcar o que já leu e saber quanto falta no seu ritmo.</p>
+        <p class="gate-actions ui">
+          <a class="button" href="/cadastrar?para={encodeURIComponent(page.url.pathname)}">Criar conta</a>
+          <a href="/entrar?para={encodeURIComponent(page.url.pathname)}">Já tenho conta</a>
+        </p>
+      </div>
+    </section>
+  {/if}
 </article>
 
 <style>
@@ -244,6 +274,87 @@
   .note {
     color: var(--ink-soft);
     margin-top: var(--space-1);
+  }
+
+  /* Visitante: o resto da trilha aparece como blocos embaçados (sem dados reais). */
+  .locked {
+    position: relative;
+    margin-top: calc(-1 * var(--space-6));
+  }
+  .blurred {
+    filter: blur(5px);
+    opacity: 0.7;
+    user-select: none;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, black 30%, transparent);
+  }
+  .ghost-stage {
+    position: relative;
+    display: grid;
+    gap: var(--space-4);
+    padding: 0 0 var(--space-6) var(--space-6);
+    margin-left: 0.55rem;
+    border-left: 2px dashed var(--rule);
+  }
+  .ghost-marker {
+    position: absolute;
+    left: calc(-0.55rem - 1px);
+    top: 0.35rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+  }
+  .ghost-heading {
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+  .ghost-item {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: var(--space-4);
+    align-items: start;
+  }
+  .ghost-cover {
+    aspect-ratio: 2 / 3;
+    background: var(--rule);
+  }
+  .ghost-lines {
+    display: grid;
+    gap: var(--space-2);
+    padding-top: var(--space-1);
+  }
+  .ghost-lines span {
+    height: 0.9rem;
+    border-radius: 2px;
+    background: var(--ink-soft);
+    opacity: 0.45;
+  }
+  .gate {
+    position: absolute;
+    inset: var(--space-6) 0 auto 0;
+    max-width: 30rem;
+    margin-inline: auto;
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--blaze);
+    border-radius: var(--radius);
+    text-align: center;
+  }
+  .gate h2 {
+    font-size: var(--step-2);
+  }
+  .gate-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-4);
+    font-size: var(--step--1);
+    margin-top: var(--space-2);
   }
 
 </style>

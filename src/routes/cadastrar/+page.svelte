@@ -2,7 +2,7 @@
   import { enhance } from "$app/forms";
   import type { PageProps } from "./$types";
 
-  let { form }: PageProps = $props();
+  let { data, form }: PageProps = $props();
   let sending = $state(false);
   const v = $derived(form?.values);
   const e = $derived(form?.errors as Record<string, string> | undefined);
@@ -23,6 +23,7 @@
       };
     }}
   >
+    <input type="hidden" name="para" value={data.next} />
     <label>
       Nome de usuário
       <input name="username" autocomplete="username" required value={v?.username ?? ""} aria-invalid={!!e?.username} aria-describedby="u-help" />
@@ -44,7 +45,7 @@
     </label>
     <button disabled={sending}>{sending ? "Criando…" : "Criar conta"}</button>
   </form>
-  <p class="muted small ui">Já tem conta? <a href="/entrar">Entrar</a></p>
+  <p class="muted small ui">Já tem conta? <a href="/entrar?para={encodeURIComponent(data.next)}">Entrar</a></p>
 </section>
 
 <style>

@@ -1,7 +1,7 @@
 import { fail, redirect } from "@sveltejs/kit";
 import { eq, or } from "drizzle-orm";
 import { hashPassword } from "#lib/server/auth/password.ts";
-import { startSession } from "#lib/server/auth/web.ts";
+import { safeNext, startSession } from "#lib/server/auth/web.ts";
 import { db } from "#lib/server/db/client.ts";
 import { users } from "#lib/server/db/schema.ts";
 import type { Actions, PageServerLoad } from "./$types";
@@ -12,13 +12,17 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 256;
 
-export const load: PageServerLoad = ({ locals }) => {
-  if (locals.user) redirect(303, "/estante");
+export const load: PageServerLoad = ({ locals, url }) => {
+  // Sem destino, quem acabou de chegar vai para o questionário.
+  const next = safeNext(url.searchParams.get("para"), "/comecar");
+  if (locals.user) redirect(303, next);
+  return { next };
 };
 
 export const actions: Actions = {
-  default: async ({ request, cookies }) => {
+  default: async ({ request, cookies, url }) => {
     const form = await request.formData();
+    const next = safeNext(String(form.get("para") ?? url.searchParams.get("para") ?? ""), "/comecar");
     const username = String(form.get("username") ?? "").trim().toLowerCase();
     const displayName = String(form.get("displayName") ?? "").trim() || null;
     const email = String(form.get("email") ?? "").trim().toLowerCase();
@@ -49,6 +53,6 @@ export const actions: Actions = {
     if (!user) return fail(400, { values, errors: { username: "Esse nome de usuário ou e-mail acabou de ser usado." } });
 
     await startSession(cookies, user.id);
-    redirect(303, "/estante");
+    redirect(303, next);
   },
 };

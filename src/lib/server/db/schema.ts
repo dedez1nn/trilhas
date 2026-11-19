@@ -355,3 +355,22 @@ export const workSlugRedirects = pgTable("work_slug_redirects", {
   workId: fk("work_id").notNull().references(() => works.id, { onDelete: "cascade" }),
   createdAt: createdAt(),
 });
+
+// ---------------------------------------------------------------------------
+// Preferências (questionário de entrada)
+// ---------------------------------------------------------------------------
+
+export const readingGoal = pgEnum("reading_goal", ["entender", "historias", "classicos", "brasileiros"]);
+export const readingLevel = pgEnum("reading_level", ["voltando", "frequente", "experiente"]);
+
+/** Respostas do questionário de entrada. O ritmo fica em users.pages_per_week. */
+export const userPreferences = pgTable("user_preferences", {
+  userId: fk("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  /** Slugs dos temas de primeiro nível escolhidos. */
+  interests: text("interests").array().notNull().default(sql`'{}'`),
+  goal: readingGoal("goal"),
+  level: readingLevel("level"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

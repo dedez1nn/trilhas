@@ -4,12 +4,14 @@ import { requireUser } from "#lib/server/auth/web.ts";
 import { db } from "#lib/server/db/client.ts";
 import { tracks, userTracks } from "#lib/server/db/schema.ts";
 import { getTrackPage } from "#lib/server/queries/pages.ts";
+import { limitTrackForVisitor } from "#lib/server/visitor.ts";
 import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ params, locals }) => {
   const track = await getTrackPage(db, params.slug, locals.user?.id ?? null);
   if (!track) error(404, "Não encontramos essa trilha.");
-  return { track };
+  // Visitante vê só os primeiros livros; o resto não sai do servidor.
+  return { track: locals.user ? { ...track, hidden: [], hiddenTotal: 0 } : limitTrackForVisitor(track) };
 };
 
 export const actions: Actions = {

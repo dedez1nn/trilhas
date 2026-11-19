@@ -18,6 +18,10 @@
       Cada trilha organiza os livros de um tema em etapas, do primeiro contato aos estudos mais densos, e mostra por que
       cada um vem antes do outro. Marque o que já leu e veja quanto falta no seu ritmo.
     </p>
+    <p class="start ui">
+      <a class="button" href="/comecar">Descobrir minha trilha</a>
+      <span class="muted small">5 perguntas rápidas, sem precisar de conta.</span>
+    </p>
   </section>
 
   {#if data.reading.length}
@@ -45,6 +49,7 @@
             {#if t.covers.length}
               <span class="covers" aria-hidden="true">
                 {#each t.covers.slice(0, 7) as src, i (i)}<Cover {src} title="" width={48} />{/each}
+                {#each Array(Math.min(t.hiddenCovers, 5)) as _, i (i)}<span class="ghost-cover"></span>{/each}
               </span>
             {/if}
             <span class="meta small muted ui">{t.theme}, {t.works} livros em {t.stages} etapas{t.isOfficial ? ", curadoria do trilhas" : ""}</span>
@@ -112,6 +117,20 @@
     grid-template-columns: auto 1fr;
     gap: var(--space-3);
     align-items: center;
+  }
+  .start {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    margin-top: var(--space-2);
+  }
+  .ghost-cover {
+    width: 48px;
+    aspect-ratio: 2 / 3;
+    flex: none;
+    background: var(--rule);
+    filter: blur(3px);
   }
   .covers {
     display: flex;

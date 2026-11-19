@@ -2,7 +2,7 @@
 
 Rede social de livros com roteiros de leitura ("trilhas") montados a partir de um grafo de relações entre obras.
 
-SvelteKit 3 + PostgreSQL (Drizzle). Tem busca (no catálogo e no Google Books/Open Library, com importação sob demanda), página da obra com a posição dela na trilha, página de trilha com progresso, estante pessoal e login por e-mail e senha.
+SvelteKit 3 + PostgreSQL (Drizzle). Tem busca (no catálogo e no Google Books/Open Library, com importação sob demanda), página da obra com a posição dela na trilha, página de trilha com progresso, estante pessoal, questionário de entrada que recomenda trilhas e login por e-mail e senha. Sem login, cada trilha mostra só os 2 primeiros livros.
 
 ## Rodando
 
