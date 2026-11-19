@@ -1,0 +1,20 @@
+services:
+  db:
+    # Imagem com pgvector já incluso, pra fase de embeddings não exigir troca de imagem.
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: trilhas
+      POSTGRES_PASSWORD: trilhas
+      POSTGRES_DB: trilhas
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trilhas -d trilhas"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  pgdata:

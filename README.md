@@ -1,0 +1,43 @@
+# trilhas
+
+Rede social de livros com roadmaps de leitura ("trilhos") montados a partir de um grafo de relações entre obras.
+
+Por enquanto o repo contém o modelo de dados do MVP (Drizzle + PostgreSQL), um seed do tema **estoicismo**, as consultas centrais do grafo e a busca local de obras.
+
+## Rodando
+
+Pré-requisitos: Node 22+ e Docker.
+
+```sh
+npm install
+cp .env.example .env
+npm run db:up        # Postgres 18 + pgvector na porta 5433
+npm run db:migrate   # aplica drizzle/*.sql
+npm run db:seed      # limpa e recria os dados de estoicismo
+npm run demo         # roda as consultas do grafo contra o seed
+npm run search -- "epiteto"   # busca por título ou autor
+npm test             # testes (precisam do seed carregado)
+```
+
+`npm run db:reset` apaga o volume e refaz tudo. `npm run db:studio` abre o Drizzle Studio.
+
+## Estrutura
+
+```
+src/db/schema.ts       tabelas, enums e constraints
+src/db/client.ts       conexão (postgres-js)
+src/queries/graph.ts   ciclo, prerrequisitos faltantes, progresso e validação de trilho
+src/queries/search.ts  busca por título e autor (pg_trgm, sem acento, tolera erro)
+scripts/seed.ts        tema estoicismo: 14 obras, 12 arestas, 1 trilho oficial, 3 usuários
+scripts/demo.ts        demonstração das consultas (não altera dados)
+scripts/search.ts      busca pela linha de comando
+tests/                 testes com node:test; os que alteram dados rodam em transação desfeita
+drizzle/               migrations geradas pelo drizzle-kit
+decisions/             registro das decisões de arquitetura
+```
+
+## Alterando o schema
+
+Edite `src/db/schema.ts`, depois `npm run db:generate` e `npm run db:migrate`. As migrations geradas vão pro git.
+
+Extensões, funções e triggers ficam em migrations customizadas (`npx drizzle-kit generate --custom --name <nome>`), porque o Drizzle não gera esse tipo de SQL.
