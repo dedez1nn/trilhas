@@ -2,7 +2,7 @@
 
 Rede social de livros com roadmaps de leitura ("trilhos") montados a partir de um grafo de relações entre obras.
 
-Por enquanto o repo contém o modelo de dados do MVP (Drizzle + PostgreSQL), um seed do tema **estoicismo**, as consultas centrais do grafo, a busca local de obras, a busca em fontes externas (Google Books e Open Library) e a importação sob demanda com deduplicação.
+Por enquanto o repo contém o modelo de dados do MVP (Drizzle + PostgreSQL), um seed do tema **estoicismo**, as consultas centrais do grafo, a busca local de obras, a busca em fontes externas (Google Books e Open Library) a importação sob demanda com deduplicação e a fila de revisão de duplicatas com junção de obras.
 
 ## Rodando
 
@@ -18,6 +18,7 @@ npm run demo         # roda as consultas do grafo contra o seed
 npm run search -- "epiteto"   # busca por título ou autor
 npm run search:external -- "cartas a lucilio" --editions   # Google Books + Open Library
 npm run import -- "cartas a lucilio" --pick 1 --dry-run   # importa (ou simula) uma obra
+npm run review       # fila de possíveis duplicatas (--merge N, --dismiss N, --dry-run)
 npm test             # testes (precisam do seed recém-carregado: rode db:seed antes)
 ```
 
@@ -31,7 +32,7 @@ src/db/client.ts       conexão (postgres-js)
 src/queries/graph.ts   ciclo, prerrequisitos faltantes, progresso e validação de trilho
 src/queries/search.ts  busca por título e autor (pg_trgm, sem acento, tolera erro)
 src/external/          clientes do Google Books e do Open Library, normalização, agrupamento e cache
-src/catalog/           busca unificada (banco + APIs) e importação com deduplicação
+src/catalog/           busca unificada (banco + APIs), importação com deduplicação e junção de obras
 scripts/seed.ts        tema estoicismo: 14 obras, 12 arestas, 1 trilho oficial, 3 usuários
 scripts/demo.ts        demonstração das consultas (não altera dados)
 scripts/search.ts      busca pela linha de comando

@@ -31,6 +31,6 @@ A busca externa devolve grupos de edições. Quando o usuário escolhe um, ele p
 
 ## Próximos passos
 
-- Fila de revisão de duplicatas, com a operação de juntar obras (mover edições, leituras, arestas e itens de trilho para a obra que fica).
+- ~~Fila de revisão de duplicatas e junção de obras.~~ Feito, ver [04](04-juncao-de-obras.md).
 - Na listagem externa, indicar quando um grupo vai cair numa obra já cadastrada, em vez de oferecê-lo como livro novo.
 - Ao importar, oferecer a criação do título em português de obras canônicas (hoje a obra nova recebe o título da edição principal).

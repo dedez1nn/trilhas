@@ -15,7 +15,8 @@
     "search": "tsx --env-file=.env scripts/search.ts",
     "test": "tsx --env-file=.env --test --test-concurrency=1 tests/*.test.ts",
     "search:external": "tsx --env-file=.env scripts/search-external.ts",
-    "import": "tsx --env-file=.env scripts/import.ts"
+    "import": "tsx --env-file=.env scripts/import.ts",
+    "review": "tsx --env-file=.env scripts/review.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

@@ -312,3 +312,27 @@ export const workDuplicateCandidates = pgTable(
     check("work_duplicate_candidates_distinct", sql`${t.workId} <> ${t.candidateWorkId}`),
   ],
 );
+
+/**
+ * Histórico de junções. A obra removida some (e com ela as linhas de
+ * work_duplicate_candidates que apontavam para ela), então o registro fica aqui,
+ * sem FK para a removida.
+ */
+export const workMerges = pgTable("work_merges", {
+  id: id(),
+  keptWorkId: fk("kept_work_id").notNull().references(() => works.id, { onDelete: "cascade" }),
+  removedWorkId: bigint("removed_work_id", { mode: "number" }).notNull(),
+  removedSlug: text("removed_slug").notNull(),
+  removedTitle: text("removed_title").notNull(),
+  /** Contagens do que foi movido, descartado ou resolvido. */
+  summary: jsonb("summary").notNull(),
+  mergedBy: fk("merged_by").references(() => users.id),
+  createdAt: createdAt(),
+});
+
+/** Slugs de obras removidas por junção, para links antigos continuarem funcionando. */
+export const workSlugRedirects = pgTable("work_slug_redirects", {
+  slug: text("slug").primaryKey(),
+  workId: fk("work_id").notNull().references(() => works.id, { onDelete: "cascade" }),
+  createdAt: createdAt(),
+});
