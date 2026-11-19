@@ -194,3 +194,12 @@ export function guessLang(text: string): "pt" | "es" | "en" | null {
   if (second && first[1] < second[1] * 2) return null;
   return first[0];
 }
+
+/**
+ * Similaridade entre dois títulos (0..1), simétrica, ignorando stopwords:
+ * "Sobre a Ira" e "Sobre a Brevidade da Vida" não se parecem só por
+ * compartilharem "sobre a".
+ */
+export function titleSimilarity(a: string, b: string): number {
+  return (relevance(a, b) + relevance(b, a)) / 2;
+}

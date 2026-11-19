@@ -11,6 +11,7 @@ import {
   pgEnum,
   pgTable,
   primaryKey,
+  real,
   smallint,
   text,
   timestamp,
@@ -50,17 +51,38 @@ export const works = pgTable(
   (t) => [index("works_search_text_trgm").using("gin", t.searchText.op("gin_trgm_ops"))],
 );
 
+export const editionSource = pgEnum("edition_source", ["manual", "google_books", "open_library"]);
+
 /** Edição física: ISBN, idioma, tradução. */
-export const editions = pgTable("editions", {
-  id: id(),
-  workId: fk("work_id").notNull().references(() => works.id, { onDelete: "cascade" }),
-  isbn13: text("isbn13").unique(),
-  lang: text("lang").notNull(),
-  title: text("title"),
-  publisher: text("publisher"),
-  pageCount: integer("page_count"),
-  coverUrl: text("cover_url"),
-});
+export const editions = pgTable(
+  "editions",
+  {
+    id: id(),
+    workId: fk("work_id").notNull().references(() => works.id, { onDelete: "cascade" }),
+    isbn13: text("isbn13").unique(),
+    /** ISO 639-1; "und" quando desconhecido. */
+    lang: text("lang").notNull(),
+    title: text("title"),
+    subtitle: text("subtitle"),
+    /** "Edição Bilíngue", "Ed. Bolso"... */
+    editionNote: text("edition_note"),
+    publisher: text("publisher"),
+    publishedYear: smallint("published_year"),
+    pageCount: integer("page_count"),
+    coverUrl: text("cover_url"),
+    source: editionSource("source").notNull().default("manual"),
+    googleBooksId: text("google_books_id").unique(),
+    openlibraryEditionId: text("openlibrary_edition_id").unique(),
+    /**
+     * A "obra" do Open Library a que esta edição pertence lá. Em edições
+     * brasileiras costuma ser um fragmento, não a obra canônica, por isso
+     * fica aqui e não em works.openlibrary_id.
+     */
+    openlibraryWorkId: text("openlibrary_work_id"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("editions_work").on(t.workId), index("editions_ol_work").on(t.openlibraryWorkId)],
+);
 
 export const authors = pgTable("authors", {
   id: id(),
@@ -262,3 +284,31 @@ export const externalCache = pgTable("external_cache", {
   payload: jsonb("payload").notNull(),
   fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// ---------------------------------------------------------------------------
+// Duplicatas
+// ---------------------------------------------------------------------------
+
+export const duplicateStatus = pgEnum("duplicate_status", ["pending", "merged", "dismissed"]);
+
+/**
+ * Obras que talvez sejam a mesma ("Meditaciones" e "Meditações"). A importação
+ * nunca junta por similaridade sozinha: registra aqui para revisão.
+ */
+export const workDuplicateCandidates = pgTable(
+  "work_duplicate_candidates",
+  {
+    id: id(),
+    workId: fk("work_id").notNull().references(() => works.id, { onDelete: "cascade" }),
+    candidateWorkId: fk("candidate_work_id").notNull().references(() => works.id, { onDelete: "cascade" }),
+    score: real("score").notNull(),
+    reason: text("reason").notNull(),
+    status: duplicateStatus("status").notNull().default("pending"),
+    reviewedBy: fk("reviewed_by").references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique("work_duplicate_candidates_pair").on(t.workId, t.candidateWorkId),
+    check("work_duplicate_candidates_distinct", sql`${t.workId} <> ${t.candidateWorkId}`),
+  ],
+);

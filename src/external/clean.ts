@@ -41,7 +41,7 @@ export function cleanTitle(raw: string, authors: string[]): { title: string; edi
  * "Marco Aurélio" para "Marco Aurelio". Todas as palavras do trecho precisam
  * estar no nome.
  */
-function looksLikeAuthor(part: string, author: string): boolean {
+export function looksLikeAuthor(part: string, author: string): boolean {
   const p = tokens(part);
   const a = new Set(tokens(author).filter((t) => t.length >= 3));
   return p.length > 0 && p.every((t) => a.has(t));
@@ -80,4 +80,14 @@ export function parseYear(date: string | number | null | undefined): number | nu
   if (date == null) return null;
   const m = String(date).match(/\d{4}/);
   return m ? Number(m[0]) : null;
+}
+
+/** Alguma pessoa em comum entre duas listas, aceitando grafias e nomes parciais. */
+export function authorsOverlap(a: string[], b: string[]): boolean {
+  return a.some((x) =>
+    b.some(
+      (y) =>
+        normalize(x) === normalize(y) || sameAuthor(x, y) || looksLikeAuthor(x, y) || looksLikeAuthor(y, x),
+    ),
+  );
 }
