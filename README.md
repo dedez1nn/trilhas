@@ -1,6 +1,20 @@
-# trilhas
+<h1 align="center">trilhas</h1>
 
-Rede social de livros com roteiros de leitura ("trilhas") montados a partir de um grafo de relações entre obras.
+<p align="center">Rede social de livros com <b>roteiros de leitura</b> montados a partir de um grafo de relações entre obras.</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/SvelteKit-3-FF3E00?logo=svelte&logoColor=white">
+  <img src="https://img.shields.io/badge/PostgreSQL-18%20%2B%20pgvector-4169E1?logo=postgresql&logoColor=white">
+  <img src="https://img.shields.io/badge/Drizzle-ORM-C5F74F?logo=drizzle&logoColor=black">
+  <img src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white">
+  <img src="https://img.shields.io/badge/testes-node%3Atest-339933?logo=nodedotjs&logoColor=white">
+</p>
+
+<table><tr>
+<td width="50%"><img src="docs/img/obra.png" alt="Página da obra com a posição dela na trilha"></td>
+<td width="50%"><img src="docs/img/trilha.png" alt="Página da trilha com o progresso"></td>
+</tr></table>
+
 
 SvelteKit 3 + PostgreSQL (Drizzle). Tem busca (no catálogo e no Google Books/Open Library, com importação sob demanda), página da obra com a posição dela na trilha, página de trilha com progresso, estante pessoal, questionário de entrada que recomenda trilhas e login por e-mail e senha. Sem login, cada trilha mostra só os 2 primeiros livros.
 
